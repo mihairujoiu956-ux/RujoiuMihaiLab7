@@ -1,23 +1,72 @@
-namespace RujoiuMihaiLab7;
+﻿using System;
 using RujoiuMihaiLab7.Models;
-public partial class ListPage : ContentPage
+using RujoiuMihaiLab7.Data;
+namespace RujoiuMihaiLab7
 {
-	public ListPage()
-	{
-		InitializeComponent();
-	}
-    async void OnSaveButtonClicked(object sender, EventArgs e)
+    public partial class ListPage : ContentPage
     {
-        var slist = (ShopList)BindingContext;
-        slist.Date = DateTime.UtcNow;
-        await App.Database.SaveShopListAsync(slist);
-        await Navigation.PopAsync();
-    }
-    async void OnDeleteButtonClicked(object sender, EventArgs e)
-    {
-        var slist = (ShopList)BindingContext;
-        await App.Database.DeleteShopListAsync(slist);
-        await Navigation.PopAsync();
-    }
+        public ListPage()
+        {
+            InitializeComponent();
+        }
 
+        // ---------- buton Save (salvează lista de cumpărături) ----------
+        async void OnSaveButtonClicked(object sender, EventArgs e)
+        {
+            var slist = (ShopList)BindingContext;
+            slist.Date = DateTime.UtcNow;
+
+            await App.Database.SaveShopListAsync(slist);
+            await Navigation.PopAsync();
+        }
+
+        // ---------- buton Delete (șterge lista de cumpărături) ----------
+        async void OnDeleteButtonClicked(object sender, EventArgs e)
+        {
+            var slist = (ShopList)BindingContext;
+
+            await App.Database.DeleteShopListAsync(slist);
+            await Navigation.PopAsync();
+        }
+
+        // ---------- buton Add/Choose Item to buy ----------
+        async void OnChooseButtonClicked(object sender, EventArgs e)
+        {
+            await Navigation.PushAsync(new ProductPage((ShopList)BindingContext)
+            {
+                BindingContext = new Product()
+            });
+        }
+
+        // ---------- buton Delete Item (cerința de laborator) ----------
+        async void OnDeleteItemButtonClicked(object sender, EventArgs e)
+        {
+            var slist = (ShopList)BindingContext;
+
+            // produsul selectat în ListView
+            var product = listView.SelectedItem as Product;
+            if (product == null)
+            {
+                await DisplayAlert("Atenție",
+                                   "Mai întâi selectează un produs din listă.",
+                                   "OK");
+                return;
+            }
+
+            // șterge legătura dintre lista curentă și produsul selectat
+            await App.Database.DeleteListProductAsync(slist.ID, product.ID);
+
+            // reîncarcă produsele din lista curentă
+            listView.ItemsSource = await App.Database.GetListProductsAsync(slist.ID);
+        }
+
+        // ---------- când se deschide pagina ----------
+        protected override async void OnAppearing()
+        {
+            base.OnAppearing();
+
+            var shopl = (ShopList)BindingContext;
+            listView.ItemsSource = await App.Database.GetListProductsAsync(shopl.ID);
+        }
+    }
 }
