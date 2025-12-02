@@ -13,14 +13,39 @@ namespace RujoiuMihaiLab7.Data
         {
             _database = new SQLiteAsyncConnection(dbPath);
 
-            // tabele
+            // Creare tabele
             _database.CreateTableAsync<ShopList>().Wait();
             _database.CreateTableAsync<Product>().Wait();
             _database.CreateTableAsync<ListProduct>().Wait();
+            _database.CreateTableAsync<Shop>().Wait();
         }
 
-        // ---------- Product ----------
+        // ---------- Shop (Magazin) ----------
+        public Task<List<Shop>> GetShopsAsync()
+        {
+            return _database.Table<Shop>().ToListAsync();
+        }
 
+        public Task<int> SaveShopAsync(Shop shop)
+        {
+            if (shop.ID != 0)
+            {
+                return _database.UpdateAsync(shop);
+            }
+            else
+            {
+                return _database.InsertAsync(shop);
+            }
+        }
+
+        // --- ACEASTA ERA METODA LIPSĂ ---
+        public Task<int> DeleteShopAsync(Shop shop)
+        {
+            return _database.DeleteAsync(shop);
+        }
+        // --------------------------------
+
+        // ---------- Product ----------
         public Task<int> SaveProductAsync(Product product)
         {
             if (product.ID != 0)
@@ -44,7 +69,6 @@ namespace RujoiuMihaiLab7.Data
         }
 
         // ---------- ShopList ----------
-
         public Task<List<ShopList>> GetShopListsAsync()
         {
             return _database.Table<ShopList>().ToListAsync();
@@ -75,7 +99,6 @@ namespace RujoiuMihaiLab7.Data
         }
 
         // ---------- ListProduct ----------
-
         public Task<int> SaveListProductAsync(ListProduct listp)
         {
             if (listp.ID != 0)
@@ -88,7 +111,6 @@ namespace RujoiuMihaiLab7.Data
             }
         }
 
-        // *** METODA CARE NE TREBUIE ***
         public Task<int> DeleteListProductAsync(int shopListId, int productId)
         {
             return _database.ExecuteAsync(

@@ -14,7 +14,9 @@
             <Editor.Behaviors>
                 <local:ValidationBehaviour />
             </Editor.Behaviors>
+           
         </Editor>
+        <Picker x:Name="ShopPicker" Title="Enter Shop Name"/>
 
         <!-- butoane pentru listă (save / delete lista) -->
         <Grid>
